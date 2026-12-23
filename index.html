@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8057ef"><title>تحدّي الزوجين</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap');
+:root{font-family:'IBM Plex Sans Arabic',sans-serif;color:#30254d;background:#f8f4ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(at 5% 5%,#ffd7ec,transparent 30%),radial-gradient(at 95% 12%,#c9edff,transparent 32%),radial-gradient(at 50% 100%,#e5d7ff,transparent 35%),linear-gradient(130deg,#fff9fd,#f1f0ff 55%,#effbff);padding:20px}
+main{max-width:900px;margin:auto}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;margin:10px 0 28px}.logo{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;color:white;font-size:25px;background:linear-gradient(135deg,#7155f5,#bd62e8,#ff6eaa);box-shadow:0 10px 28px #a35be955}
+.card{background:linear-gradient(135deg,#ffffffed,#f8f1ffed 55%,#effaffed);border:1px solid #fff;border-radius:26px;padding:25px;margin:14px 0;box-shadow:0 18px 55px #7455a51a}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.25;margin:8px 0 14px;background:linear-gradient(90deg,#7155f5,#b75ce5,#ee62a7);background-clip:text;color:transparent}
+p{color:#766b8d;line-height:1.8}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+input,select{width:100%;padding:14px;border:1px solid #e4d9f5;border-radius:14px;background:#fff;font:inherit;margin:6px 0 12px;color:#30254d}
+button{border:0;border-radius:14px;padding:13px 19px;font:700 15px inherit;cursor:pointer}
+.primary{color:#fff;background:linear-gradient(105deg,#7155f5,#a75ce8,#f05fa9);box-shadow:0 10px 24px #a35de933}.soft{background:#f0eaff;color:#7155b9}
+button:disabled{opacity:.45;cursor:not-allowed}.muted{color:#827895;font-size:13px}.hidden{display:none!important}.code{font-size:34px;font-weight:800;letter-spacing:5px;color:#7955ef;text-align:center}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{padding:15px;border-radius:18px;background:linear-gradient(130deg,#f0eaff,#fff0f7);text-align:center}.score{font-size:30px;font-weight:800;color:#8557e8}
+.question{font-size:clamp(23px,4vw,36px);font-weight:700;line-height:1.6;margin:22px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{background:#fff;border:1px solid #e6def3;text-align:right;padding:17px;border-radius:16px;color:#382d55}.answer:disabled{opacity:1}.answer.selected{outline:3px solid #a88cf5;background:#f2edff}
+.status{padding:10px 14px;border-radius:30px;background:#eee8ff;color:#7955d0;display:inline-block;font-size:13px}
+@media(max-width:600px){body{padding:12px}.card{padding:19px}.answers{grid-template-columns:1fr}.brand{margin-bottom:18px}}
+</style></head><body><main>
+<div class="brand"><div class="logo">🏆</div><div>تحدّي الزوجين <span style="color:#ed65a8">♥</span><div class="muted">اللعب يبدأ بينكم</div></div></div>
+<section id="home" class="card"><span class="status">نسخة اللعب الجماعي</span><h1>مين يعرف أكثر؟</h1><p>أنشئ غرفة، وخلّ زوجتك تدخل من جوالها. افتح شاشة التلفزيون على وضع العرض وأدخل رمز الغرفة.</p>
+<div class="row"><div><label>اسمك</label><input id="hostName" maxlength="20" value="أنا"><button class="primary" id="create">إنشاء غرفة جديدة</button></div>
+<div><label>اسم اللاعب الثاني</label><input id="guestName" maxlength="20" value="زوجتي"><label>رمز الغرفة</label><input id="joinCode" maxlength="6" placeholder="مثال: A1B2C3"><button class="soft" id="join">دخول الغرفة</button></div></div>
+<p class="muted">للتلفزيون: افتح نفس رابط الموقع وأضف <b>?tv=1</b> في نهاية الرابط.</p></section>
+<section id="room" class="card hidden"><span class="status" id="roomStatus">بانتظار اللاعب الثاني</span><p>رمز الغرفة</p><div class="code" id="roomCode"></div>
+<div class="players" id="players"></div>
+<div id="hostControls" class="hidden"><label>التصنيف</label><select id="category"><option>ذكاء</option><option>معلومات عامة</option><option>البيت والطبخ</option><option>سينما</option></select><button class="primary" id="start">ابدأ الجولة</button></div>
+</section>
+<section id="game" class="card hidden"><div class="row"><span class="status" id="catLabel"></span><span class="status" id="qProgress"></span><span class="status" id="timer">20 ثانية</span></div><div class="players" id="scoreboard"></div><div class="question" id="question"></div><div class="answers" id="answers"></div><p id="feedback"></p><button class="primary hidden" id="next">السؤال التالي</button></section>
+<section id="finished" class="card hidden"><h1>انتهت المواجهة! 🏆</h1><div id="finalScores"></div><button class="primary" onclick="location.reload()">لعبة جديدة</button></section>
+</main>
+<script src="/socket.io/socket.io.js"></script><script>
+const socket=io();let myId=null,isHost=false,isTV=new URLSearchParams(location.search).has('tv'),current=null,tick=null;
+const $=id=>document.getElementById(id);
+function show(id){['home','room','game','finished'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function renderPlayers(el,players){$(el).innerHTML=players.map(p=>`<div class="player"><b>${escapeHtml(p.name)}</b><div class="score">${p.score}</div><small>${p.answered?'تم تسجيل الإجابة':'بانتظار الإجابة'}</small></div>`).join('');}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function enter(data,host){if(!data.ok){alert(data.error);return}isHost=!!host;myId=socket.id;current=data.state;show('room');$('roomCode').textContent=data.code;$('hostControls').classList.toggle('hidden',!isHost);render(current);}
+$('create').onclick=()=>socket.emit('createRoom',{name:$('hostName').value},d=>enter(d,true));
+$('join').onclick=()=>socket.emit('joinRoom',{code:$('joinCode').value,name:$('guestName').value},d=>enter(d,false));
+$('start').onclick=()=>socket.emit('startGame',{category:$('category').value},d=>{if(!d.ok)alert(d.error||'تعذر البدء')});
+$('next').onclick=()=>socket.emit('nextQuestion',{});
+function render(s){current=s;if(isTV){show(s.status==='playing'?'game':s.status==='finished'?'finished':'room');}
+if(s.status==='lobby'){show('room');$('roomCode').textContent=s.code;$('roomStatus').textContent=s.players.length===2?'اللاعبان جاهزان':'بانتظار اللاعب الثاني';renderPlayers('players',s.players);$('start').disabled=s.players.length!==2;return;}
+if(s.status==='finished'){show('finished');$('finalScores').innerHTML=s.players.map(p=>`<p>${escapeHtml(p.name)}: <b>${p.score} نقطة</b></p>`).join('');return;}
+show('game');$('catLabel').textContent=s.category;$('qProgress').textContent=`السؤال ${s.question.number} من ${s.question.total}`;renderPlayers('scoreboard',s.players);$('question').textContent=s.question.text;
+const me=s.players.find(p=>p.id===socket.id);const already=!!(me&&me.answered);
+$('answers').innerHTML=s.question.options.map((a,i)=>`<button class="answer" ${already||s.reveal||isTV?'disabled':''} data-choice="${i}">${escapeHtml(a)}</button>`).join('');
+document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>socket.emit('answer',{choice:Number(b.dataset.choice)}));
+$('feedback').textContent=s.reveal?`الإجابة الصحيحة: ${s.reveal.correctText}`:already?'تم تسجيل إجابتك، انتظر الطرف الثاني.':isTV?'شاشة العرض — جاوبوا من جوالاتكم':'اختر إجابتك من الخيارات.';
+$('next').classList.toggle('hidden',!(isHost&&s.reveal));$('next').textContent=s.question.number===s.question.total?'عرض النتيجة':'السؤال التالي';
+clearInterval(tick);const update=()=>{const left=Math.max(0,Math.ceil((s.question.endsAt-Date.now())/1000));$('timer').textContent=left+' ثانية';};update();tick=setInterval(update,250);
+}
+socket.on('state',render);socket.on('hostLeft',()=>alert('انقطع اتصال منشئ الغرفة. أنشئوا غرفة جديدة.'));
+if(isTV){show('home');const code=new URLSearchParams(location.search).get('code');if(code)socket.emit('watchRoom',{code},d=>{if(d.ok){current=d.state;render(d.state)}else alert(d.error)});else{$('home').classList.remove('hidden');$('home').insertAdjacentHTML('beforeend','<p>اكتب رمز الغرفة في خانة رمز الغرفة ثم اضغط دخول، أو أضف ?tv=1&code=XXXXXX للرابط.</p>');}}
+</script></body></html>
