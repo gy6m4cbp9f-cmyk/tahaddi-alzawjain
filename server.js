@@ -124,6 +124,6 @@ function reveal(room){
   room.reveal={correct,correctText:q[1][correct]};
   emitRoom(room);
 }
-app.get("*",(req,res)=>res.sendFile(require("path").join(__dirname,"public","index.html")));
+app.get("*",(req,res)=>res.sendFile(require("path").join(__dirname,"index.html")));
 const port=process.env.PORT||3000;
 server.listen(port,()=>console.log(`Tahaddi running on ${port}`));
